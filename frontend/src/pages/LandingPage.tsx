@@ -6,6 +6,9 @@ import { DecisionBadge } from "../components/common/DecisionBadge";
 import { RiskGauge } from "../components/charts/RiskGauge";
 import { fraudApi } from "../services/api";
 import type { PredictionResult, TransactionPayload } from "../types/veriflow";
+import type { PortfolioScore } from "../services/portfolio";
+
+const portfolio = import.meta.env.MODE === "portfolio";
 
 const scenarios: { label: string; payload: TransactionPayload }[] = [
   { label: "Local purchase", payload: { transaction_id: "SAMPLE-101", amount: 54.9, merchant_category: "grocery", device_type: "pos_terminal", card_present: 1, country_mismatch: 0, hour_of_day: 15, is_weekend: 0, tx_count_1h: 1, tx_count_24h: 2, distance_from_home_km: 3.1, account_age_days: 1520 } },
@@ -20,13 +23,16 @@ const capabilities = [
 
 export function LandingPage() {
   const [scenarioIndex, setScenarioIndex] = useState(1);
-  const [preview, setPreview] = useState<PredictionResult | null>(null);
+  const [preview, setPreview] = useState<Pick<PredictionResult, "risk_score" | "fraud_probability" | "decision" | "plain_english_explanation"> | PortfolioScore | null>(null);
   const [failed, setFailed] = useState(false);
   const scenario = scenarios[scenarioIndex];
 
   useEffect(() => {
     let current = true;
-    fraudApi.preview(scenario.payload)
+    const scoring = portfolio
+      ? import("../services/portfolio").then(({ scorePortfolioSample }) => scorePortfolioSample(scenario.payload))
+      : fraudApi.preview(scenario.payload);
+    scoring
       .then((result) => { if (current) setPreview(result); })
       .catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
@@ -40,8 +46,7 @@ export function LandingPage() {
           <div className="flex items-center gap-4 text-sm font-semibold sm:gap-8">
             <a className="hidden sm:inline" href="#platform">Platform</a>
             <a className="hidden md:inline" href="#governance">Governance</a>
-            <Link to="/login">Sign in</Link>
-            <Link to="/signup" className="vf-primary">Create account</Link>
+            {!portfolio && <><Link to="/login">Sign in</Link><Link to="/signup" className="vf-primary">Create account</Link></>}
           </div>
         </nav>
       </header>
@@ -53,14 +58,15 @@ export function LandingPage() {
             <h1 className="font-display text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl xl:text-7xl">Intelligence<br />Beyond Risk.</h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--vf-text-muted)]">Assess suspicious transactions, understand what drove the score, and oversee the models behind your decisions.</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link to="/login" className="vf-primary">Open workspace <ArrowRight aria-hidden="true" size={17} /></Link>
+              {!portfolio && <Link to="/login" className="vf-primary">Open workspace <ArrowRight aria-hidden="true" size={17} /></Link>}
               <a href="#preview" className="rounded-lg border border-[var(--vf-border)] bg-[var(--vf-surface)] px-4 py-2.5 text-sm font-semibold">Explore the preview</a>
             </div>
+            {portfolio && <p className="mt-5 text-sm leading-6 text-[var(--vf-text-muted)]">This portfolio demo runs a trained logistic model in your browser on two synthetic samples. Accounts, CSV, investigations, and model governance require the full local application.</p>}
           </div>
 
           <section id="preview" aria-labelledby="preview-heading" className="vf-card min-w-0 p-5 sm:p-7">
             <p className="text-sm font-semibold text-[var(--vf-accent)]">Synthetic transaction samples</p>
-            <h2 id="preview-heading" className="mt-1 font-display text-2xl font-bold">Live transaction preview</h2>
+            <h2 id="preview-heading" className="mt-1 font-display text-2xl font-bold">{portfolio ? "Browser inference preview" : "Live transaction preview"}</h2>
             <div className="mt-4 flex flex-wrap gap-2" aria-label="Transaction samples">
               {scenarios.map(({ label }, index) => (
                 <button key={label} type="button" aria-pressed={scenarioIndex === index}
@@ -76,6 +82,13 @@ export function LandingPage() {
                   <RiskGauge score={preview.risk_score} probability={preview.fraud_probability} decision={preview.decision} />
                   <DecisionBadge decision={preview.decision} />
                   <p className="text-sm leading-6 text-[var(--vf-text-muted)]">{preview.plain_english_explanation}</p>
+                  {"contributions" in preview && <ul className="space-y-1 text-sm">
+                    {preview.contributions.map(({ label, value }) => (
+                      <li key={label} className="flex justify-between gap-3">
+                        <span>{label}</span><span className="font-mono">{value > 0 ? "+" : ""}{value.toFixed(3)}</span>
+                      </li>
+                    ))}
+                  </ul>}
                 </div>
               ) : <p className="text-sm text-[var(--vf-text-muted)]">{failed ? "Live scoring is unavailable." : "Scoring the selected sample…"}</p>}
             </div>

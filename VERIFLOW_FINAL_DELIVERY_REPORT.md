@@ -85,6 +85,10 @@ Five warm synthetic prediction requests through localhost HTTP, Uvicorn and SQLi
 
 ### Publication checkpoint
 
+The restricted public portfolio build is implemented and locally verified. It preserves the Polar Glass landing page and scores two synthetic samples with a Logistic Regression model trained on generated transactions. It computes linear SHAP contributions in log-odds in the browser. Chromium verified mobile rendering, sample switching, refresh, and no API requests. Frontend lint and all five unit tests passed. The full MySQL and FastAPI profile remains separately available.
+
+The GitHub destination exists, but GitHub CLI reported no authenticated session in the Windows account used for this run. Vercel project discovery returned 403 and requires scope authorization. No remote commit, Actions run, or live URL was verified in this run.
+
 - GitHub's public API confirmed [Harshini-003/Veriflow](https://github.com/Harshini-003/Veriflow) exists and is public. It was empty when checked, with no main branch commit, rendered README, screenshots, or Actions runs. GitHub CLI reported no authenticated account, so push permission could not be verified.
 - The JWT migration replaces python-jose with PyJWT 2.15.1 and preserves HS256 token issuance and verification. The isolated regression suite passed 7 tests in 141.41 seconds. Five targeted JWT tests also passed, covering valid sessions, expiry, and required claims. The direct dependency audit found no known vulnerabilities after substitution.
 - The local Compose, browser and persistence checks above were performed before the JWT migration. The new JWT code was verified through backend tests. Existing images need to be rebuilt to include it.

@@ -1,0 +1,5 @@
+{
+  "buildCommand": "npm run build:portfolio",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

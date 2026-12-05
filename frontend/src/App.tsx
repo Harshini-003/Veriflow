@@ -25,6 +25,13 @@ const ProtectedShell: React.FC<{ children: React.ReactNode }> = ({ children }) =
 );
 
 export const App: React.FC = () => {
+  if (import.meta.env.MODE === "portfolio") {
+    return (
+      <MotionConfig reducedMotion="user">
+        <ThemeProvider><BrowserRouter><LandingPage /></BrowserRouter></ThemeProvider>
+      </MotionConfig>
+    );
+  }
   return (
     <MotionConfig reducedMotion="user">
       <ThemeProvider>

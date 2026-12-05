@@ -1,0 +1,54 @@
+{
+  "intercept": -8.930037614656328,
+  "features": [
+    {
+      "key": "amount",
+      "label": "Transaction amount",
+      "mean": 106.87860888888889,
+      "scale": 181.06119425621557,
+      "weight": 1.7965343617503713
+    },
+    {
+      "key": "country_mismatch",
+      "label": "Country mismatch",
+      "mean": 0.1131111111111111,
+      "scale": 0.31672857094730333,
+      "weight": 0.8630893857757593
+    },
+    {
+      "key": "card_present",
+      "label": "Card present",
+      "mean": 0.43977777777777777,
+      "scale": 0.4963600346025224,
+      "weight": -1.3039341616572961
+    },
+    {
+      "key": "tx_count_1h",
+      "label": "Transactions in the past hour",
+      "mean": 2.4966666666666666,
+      "scale": 1.4327091664240708,
+      "weight": 1.1157378363610724
+    },
+    {
+      "key": "tx_count_24h",
+      "label": "Transactions in the past day",
+      "mean": 5.626222222222222,
+      "scale": 2.8676473430236533,
+      "weight": 2.11528545549716
+    },
+    {
+      "key": "distance_from_home_km",
+      "label": "Distance from home",
+      "mean": 223.56884444444447,
+      "scale": 707.1574783198485,
+      "weight": 0.5041991373522675
+    },
+    {
+      "key": "account_age_days",
+      "label": "Account age",
+      "mean": 1800.2164444444445,
+      "scale": 1058.3278529184204,
+      "weight": -3.632042025259363
+    }
+  ]
+}

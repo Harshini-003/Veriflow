@@ -6,7 +6,9 @@ Supply an authorized MySQL URL in .env, a unique JWT signing key and MySQL servi
 
 ## Restricted portfolio demo
 
-Use the Polar Glass frontend with a separate FastAPI demo instance seeded only with synthetic data. `APP_ENV=demo` plus `DEMO_ENABLED=true` enables per-session analysts. Use an isolated database and independent signing secret. There is no public Admin. Ensure TLS, bounded workloads, retention and external CORS. The frontend may use a static SPA host with rewrites and an explicit HTTPS backend URL. No hosted demo is verified.
+The restricted public build runs an exported Logistic Regression model in the browser on two synthetic samples. It scores each sample on demand and computes interventional linear SHAP contributions in log-odds against training means. Since the model was fitted on synthetic data with class weighting, the outputs are illustrative risk estimates. This profile has no API, account system, database, CSV upload, governance, or investigation endpoints. It sends no transaction data to a server.
+
+Set the Vercel project root to `frontend` and select a confirmed Hobby scope. The checked-in configuration runs `npm run build:portfolio` and publishes `dist`. The regular `npm run build` and the Docker workflow still use the full application. To reproduce the small model, set `PYTHONPATH=backend` and run `python -m app.ml.export_portfolio` from the repository root.
 
 ## Hosting constraints checked on 4 December 2026
 
