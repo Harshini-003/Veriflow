@@ -48,3 +48,9 @@ Next action: verify the full npm audit and build, then commit the verification e
 - Both isolated Compose images built. MySQL, backend and frontend reached healthy status. Nginx root, API readiness and MySQL-backed model health all returned HTTP 200. The copied model fixture produced a scikit-learn version warning (training 1.9.0, runtime 1.9.1). The follow-up Compose workflow checks authentication and restart persistence before cleanup.
 
 - Full Compose restart verification passed. Analyst signup, scoring with SHAP and case resolution worked through Nginx. Login, transaction history, the resolved outcome and the active model version survived restart. The isolated project was stopped and volumes preserved. Publication remains blocked by GitHub authentication.
+
+## Publication checkpoint
+
+- The exact public destination exists and GitHub reports it is empty. Neither GitHub CLI authentication nor push permission was available in the Windows account check.
+- PyJWT 2.15.1 replaces the affected python-jose dependency. Isolated backend suite: 7 passed. Focused JWT suite: 5 passed. Direct Python dependency audit: zero findings against the audited versions.
+- The full local stack stays on MySQL in production. Public hosting and live browser verification await publication, deployment approval, and a confirmed no-card backend configuration.

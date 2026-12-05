@@ -1,7 +1,7 @@
 # AGENTS.md — Veriflow Engineering Conventions & Verification Rules
 
 ## 1. Monorepo Architecture & Standards
-- **Backend (`backend/app`):** Python 3.11+ with strict type hints (`from __future__ import annotations`), FastAPI, Pydantic v2, SQLAlchemy 2.0, JWT (`python-jose` + `passlib[bcrypt]`), MLflow, XGBoost, and SHAP.
+- **Backend (`backend/app`):** Python 3.11+ with strict type hints (`from __future__ import annotations`), FastAPI, Pydantic v2, SQLAlchemy 2.0, JWT (PyJWT + `passlib[bcrypt]`), MLflow, XGBoost, and SHAP.
 - **Frontend (`frontend/src`):** React 18 + Vite + TypeScript, Tailwind CSS, Lucide Icons, Recharts, Framer Motion, and Axios with JWT Bearer interceptors.
 - **Centralized Configuration:** All paths, JWT settings, MLflow URIs, DB settings, and default thresholds live in `backend/app/core/config.py` (`Settings` via `pydantic-settings`). Never hardcode secrets in source or commit `.env`.
 

@@ -51,7 +51,7 @@ After replacing Plotly and adding dataset history, the CSV route's generated JS 
 | Docker Compose | Both images built on Docker Engine 29.10.1. Nginx served the frontend, readiness and MySQL-backed API with HTTP 200. Analyst registration, genuine scoring and SHAP, and case resolution passed. After restarting all three services, login, the prediction ledger, case outcome and active model version persisted. Test containers were stopped and their volumes preserved. |
 | npm audit | React Router 7.18.7 and Vite 8.4.1 resolved the previously reported advisories. The full audit reported zero with the frontend test tools installed. |
 | Frontend lint and unit tests | ESLint passed. Vitest passed one file with three protected-route tests. |
-| Python dependency audit | 25 installed direct requirements scanned. One upstream advisory remains in python-jose 3.5.0, with no fixed version. The application restricts the algorithm to HS256 and uses a private symmetric secret. [GitHub advisory](https://github.com/advisories/GHSA-3qf3-8w2g-rqmx) |
+| Python dependency audit | The initial scan flagged python-jose 3.5.0. A second scan of the 25 direct dependency versions, substituting PyJWT 2.15.1, reported zero findings. The advisory remains open upstream for python-jose. [GitHub advisory](https://github.com/advisories/GHSA-3qf3-8w2g-rqmx) |
 | MySQL | MySQL 8.4.13 accepted the isolated connection, and Alembic reached `0001_baseline`. A separate TCP query after restart found one synthetic transaction, one resolved case, five audit events and one model version. An unavailable production MySQL endpoint raised a startup error without falling back to SQLite. |
 
 ## Repository, hosting and screenshots
@@ -82,6 +82,14 @@ Use the commands in the [README](README.md) for SQLite development and the [depl
 Five warm synthetic prediction requests through localhost HTTP, Uvicorn and SQLite took 322–607 ms client-side, including scoring, eight explanations per result and ledger writes. This was a serial smoke on the Windows development workstation, with no controlled concurrency or isolated SHAP budget.
 
 ## Portfolio presentation
+
+### Publication checkpoint
+
+- GitHub's public API confirmed [Harshini-003/Veriflow](https://github.com/Harshini-003/Veriflow) exists and is public. It was empty when checked, with no main branch commit, rendered README, screenshots, or Actions runs. GitHub CLI reported no authenticated account, so push permission could not be verified.
+- The JWT migration replaces python-jose with PyJWT 2.15.1 and preserves HS256 token issuance and verification. The isolated regression suite passed 7 tests in 141.41 seconds. Five targeted JWT tests also passed, covering valid sessions, expiry, and required claims. The direct dependency audit found no known vulnerabilities after substitution.
+- The local Compose, browser and persistence checks above were performed before the JWT migration. The new JWT code was verified through backend tests. Existing images need to be rebuilt to include it.
+- The history scan checked credential patterns, author emails, and paths for local databases, model bundles, uploads, and environment files. The author address is local-only. The tracked screenshots were generated from synthetic test accounts and transactions. The project does not distribute the private local database, upload records or joblib artifacts.
+- Vercel Hobby documents a 500 MB uncompressed Python function limit. Render's free instance has ephemeral storage and idle spin-down, and Aiven has ended new free MySQL provisioning. Full no-card persistence for this application remains unverified. No public frontend or backend was deployed. [Vercel Python](https://vercel.com/docs/functions/runtimes/python) · [Render free services](https://render.com/docs/free) · [Aiven retirement](https://aiven.io/changelog/507f8b1b-dd8f-4841-ac4a-940ac492b688)
 
 **Repository description** · Explainable fraud scoring and analyst investigations with FastAPI, React, SHAP and MLflow.
 
