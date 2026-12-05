@@ -50,7 +50,7 @@ class Settings(BaseSettings):
 
     # JWT Security
     jwt_secret_key: str = Field(default_factory=lambda: secrets.token_urlsafe(48), repr=False)
-    jwt_algorithm: str = "HS256"
+    jwt_algorithm: Literal["HS256"] = "HS256"
     jwt_expire_minutes: int = Field(default=60, ge=5, le=720)
 
     @model_validator(mode="after")

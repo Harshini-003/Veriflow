@@ -48,8 +48,10 @@ After replacing Plotly and adding dataset history, the CSV route's generated JS 
 | Local HTTP | Readiness 200, demo login 200 with Risk Analyst and expected browser origin, five saved synthetic predictions and a ledger total of five. Observed drift correctly returned `INSUFFICIENT_DATA` for those five rows. |
 | Playwright Chromium | Passed protected redirect, Analyst demo login, explicit transaction scoring with SHAP, synthetic CSV upload and analysis, opening an investigation case, and sign-out. Also rendered Model Arena, monitoring, ledger and the dashboard at 1,440, 820 and 390 px widths. |
 | Docker Compose | Docker Engine 29.10.1 is accessible under the Windows account. The isolated Compose build started with a fresh project and alternate loopback ports. |
-| npm audit | React Router 7.18.7 and Vite 8.4.1 resolved the previously reported advisories. The full audit reported zero before the frontend test-tool addition. |
-| MySQL | Phase 0 reported error 1045 against previous application defaults. No authorized replacement account or usable Docker Engine was available for a fresh primary database check. |
+| npm audit | React Router 7.18.7 and Vite 8.4.1 resolved the previously reported advisories. The full audit reported zero with the frontend test tools installed. |
+| Frontend lint and unit tests | ESLint passed. Vitest passed one file with three protected-route tests. |
+| Python dependency audit | 25 installed direct requirements scanned. One upstream advisory remains in python-jose 3.5.0, with no fixed version. The application restricts the algorithm to HS256 and uses a private symmetric secret. [GitHub advisory](https://github.com/advisories/GHSA-3qf3-8w2g-rqmx) |
+| MySQL | MySQL 8.4.13 accepted the isolated connection, and Alembic reached `0001_baseline`. A separate TCP query after restart found one synthetic transaction, one resolved case, five audit events and one model version. |
 
 ## Repository, hosting and screenshots
 
@@ -61,7 +63,7 @@ Browser captures use synthetic demo data. [Landing](docs/screenshots/landing.png
 
 ## Startup and remaining acceptance checks
 
-Release verification on 5 December confirmed MySQL 8.4.13 connectivity and Alembic revision `0001_baseline (head)` against a fresh isolated Docker database. The targeted authorization and investigation rerun passed both tests, including Analyst rollback denial. The execution transport disconnected during the longer Compose and persistence commands. Their completion requires independent confirmation.
+The targeted authorization and investigation rerun passed both tests, including Analyst rollback denial. The standalone MySQL container preserved its synthetic records. The full Compose build lost its execution stream; the resumed build keeps a temporary log for independent verification.
 
 Use the commands in the [README](README.md) for SQLite development and the [deployment profiles](docs/DEPLOYMENT.md) for a configured Compose startup. The tracker records local test details and current blockers. The remaining production gates include authorized MySQL persistence across restart, Docker image/runtime tests, browser accessibility coverage, external CI, account-authenticated GitHub publication, and explicit deployment approval. Distributed throttling, full performance monitoring and registry recovery need operational validation.
 

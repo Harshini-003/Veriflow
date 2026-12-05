@@ -70,6 +70,10 @@ jobs:
         run: npm ci
       - name: Check runtime dependency advisories
         run: npm audit --omit=dev --audit-level=high
+      - name: Lint frontend and run unit tests
+        run: |
+          npm run lint
+          npm test
       - name: TypeScript check and Vite production build
         run: npm run build
 
