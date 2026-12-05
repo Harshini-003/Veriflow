@@ -60,6 +60,7 @@ export const DashboardPage: React.FC = () => {
   const [form, setForm] = useState<TransactionPayload>(PRESETS["Normal Retail Purchase"]);
   const [result, setResult] = useState<PredictionResult | null>(null);
   const [scoring, setScoring] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loadKpis = async () => {
     const res = await fraudApi.getTransactions({ limit: 5 });
@@ -67,19 +68,18 @@ export const DashboardPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadKpis();
-    fraudApi.predict(PRESETS["Normal Retail Purchase"]).then((r) => {
-      setResult(r);
-      loadKpis();
-    });
+    loadKpis().catch(() => setError("Transaction metrics could not be loaded."));
   }, []);
 
   const runScoring = async (payload: TransactionPayload) => {
     setScoring(true);
+    setError(null);
     try {
       const res = await fraudApi.predict(payload);
       setResult(res);
       await loadKpis();
+    } catch {
+      setError("The transaction could not be scored or the ledger could not be refreshed.");
     } finally {
       setScoring(false);
     }
@@ -87,9 +87,9 @@ export const DashboardPage: React.FC = () => {
 
   const applyPreset = (name: string) => {
     setSelectedPreset(name);
-    const next = { ...PRESETS[name], transaction_id: `TXN-${Math.floor(1000 + Math.random() * 9000)}` };
+    const next = { ...PRESETS[name], transaction_id: `TXN-${crypto.randomUUID()}` };
     setForm(next);
-    runScoring(next);
+    setResult(null);
   };
 
   return (
@@ -100,9 +100,10 @@ export const DashboardPage: React.FC = () => {
           Executive Command Center
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-          Real-time payment authorization scoring, risk telemetry, and SHAP plain-English analyst reasoning.
+          Score transactions for analyst review and inspect the signals behind the result.
         </p>
       </div>
+      {error && <p role="alert" className="vf-card p-4 text-sm text-red-700">{error}</p>}
 
       {/* Bento KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -129,9 +130,9 @@ export const DashboardPage: React.FC = () => {
         />
         <KpiCard
           index={2}
-          title="Precision / Recall Health"
-          value={kpis ? `${(kpis.precision * 100).toFixed(1)}% / ${(kpis.recall * 100).toFixed(1)}%` : "—"}
-          delta={kpis ? `Avg risk score: ${kpis.avg_risk_score.toFixed(1)}/100` : "Loading..."}
+          title="Model evaluation · Precision / Recall"
+          value={kpis?.precision != null && kpis.recall != null ? `${(kpis.precision * 100).toFixed(1)}% / ${(kpis.recall * 100).toFixed(1)}%` : "Unavailable"}
+          delta={kpis?.average_scoring_ms != null ? `Mean scoring: ${kpis.average_scoring_ms} ms` : "Synthetic benchmark"}
           deltaTone="safe"
           icon={ShieldCheck}
           accentColor="text-emerald-600 dark:text-emerald-400"
@@ -190,8 +191,9 @@ export const DashboardPage: React.FC = () => {
                 </label>
                 <input
                   type="number"
-                  min={1}
-                  step="0.5"
+                  min={0.01}
+                  max={1000000}
+                  step="0.01"
                   className="w-full vf-input font-mono"
                   value={form.amount}
                   onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })}
@@ -279,6 +281,8 @@ export const DashboardPage: React.FC = () => {
                 <input
                   type="number"
                   min={0}
+                  max={25000}
+                  step="any"
                   className="w-full vf-input font-mono"
                   value={form.distance_from_home_km}
                   onChange={(e) => setForm({ ...form, distance_from_home_km: Number(e.target.value) })}

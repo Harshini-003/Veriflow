@@ -1,6 +1,7 @@
 """Real-time fraud prediction routes."""
 
 from __future__ import annotations
+from time import perf_counter
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
@@ -25,12 +26,14 @@ def score_transaction(
     """Score a transaction in real time, compute SHAP drivers, and persist to audit ledger."""
     cfg = get_or_create_settings(db)
     payload_dict = payload.model_dump()
+    started = perf_counter()
     result = get_predictor().score_transaction(
         payload_dict,
         medium_threshold=cfg.medium_threshold,
         high_threshold=cfg.high_threshold,
     )
-    log_transaction_prediction(db, payload_dict, result, analyst_id=current_user.id)
+    log_transaction_prediction(db, payload_dict, result, analyst_id=current_user.id,
+                               scoring_ms=(perf_counter() - started) * 1000)
     return PredictionResponse(**result)
 
 

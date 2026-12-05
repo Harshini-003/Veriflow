@@ -95,6 +95,7 @@ def log_transaction_prediction(
     payload: dict[str, Any],
     prediction: dict[str, Any],
     analyst_id: int | None = None,
+    scoring_ms: float | None = None,
 ) -> TransactionAudit:
     rec = TransactionAudit(
         transaction_id=str(prediction["transaction_id"]),
@@ -122,7 +123,7 @@ def log_transaction_prediction(
     db.add(rec)
     db.flush()
     db.add(AuditEvent(actor_id=analyst_id, action="prediction.recorded", resource="transaction",
-                      resource_id=str(rec.id)))
+                      resource_id=str(rec.id), details={} if scoring_ms is None else {"scoring_ms": scoring_ms}))
     db.commit()
     db.refresh(rec)
     return rec
@@ -147,6 +148,9 @@ def get_dashboard_kpis(db: Session, analyst_id: int) -> dict[str, Any]:
     )
     avg_score = float(db.scalar(select(func.avg(TransactionAudit.risk_score)).where(owner)) or 0.0)
     block_rate = (fraud_blocked / total_scanned * 100.0) if total_scanned > 0 else 0.0
+    average_scoring_ms = db.scalar(select(func.avg(AuditEvent.details["scoring_ms"].as_float())).where(
+        AuditEvent.actor_id == analyst_id, AuditEvent.action == "prediction.recorded"
+    ))
 
     return {
         "total_scanned": total_scanned,
@@ -155,6 +159,7 @@ def get_dashboard_kpis(db: Session, analyst_id: int) -> dict[str, Any]:
         "flagged_amount_usd": round(flagged_amount, 2),
         "avg_risk_score": round(avg_score, 2),
         "block_rate_pct": round(block_rate, 2),
+        "average_scoring_ms": round(float(average_scoring_ms), 1) if average_scoring_ms is not None else None,
     }
 
 

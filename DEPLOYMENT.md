@@ -1,4 +1,4 @@
-﻿# Deployment
+# Deployment
 
 See [deployment profiles](docs/DEPLOYMENT.md) for Compose and an isolated public demo architecture. See [database migrations](docs/DATABASE.md) before applying schema changes to an existing deployment.
 

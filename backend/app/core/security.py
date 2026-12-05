@@ -81,9 +81,11 @@ def get_current_user(
     if not email:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Malformed JWT subject.")
     user = get_user_by_email(db, str(email))
+    settings = get_settings()
     if (user is None or not user.is_active or user.id != payload.get("uid")
         or user.email in LEGACY_DEMO_EMAILS
-        or (user.email.endswith(f"@{DEMO_ACCOUNT_DOMAIN}") and not get_settings().demo_enabled)):
+        or (user.email.endswith(f"@{DEMO_ACCOUNT_DOMAIN}") and not settings.demo_enabled)
+        or (settings.app_env == "demo" and user.role == "Admin")):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User account inactive or missing.")
     return user
 

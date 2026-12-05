@@ -41,6 +41,7 @@ def get_drift_status(
         query = select(TransactionAudit).where(
             TransactionAudit.created_at >= window_start,
             ~TransactionAudit.transaction_id.startswith("TXN-BOOT-"),
+            ~TransactionAudit.transaction_id.startswith("TXN-SEED-"),
         )
         if _current_user.role != "Admin":
             query = query.where(TransactionAudit.analyst_id == _current_user.id)

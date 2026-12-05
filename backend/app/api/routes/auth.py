@@ -80,6 +80,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> AuthResponse:
     user = get_user_by_email(db, payload.email)
     if (user is None or not user.is_active or user.email in LEGACY_DEMO_EMAILS
         or user.email.endswith(f"@{DEMO_ACCOUNT_DOMAIN}")
+        or (get_settings().app_env == "demo" and user.role == "Admin")
         or not verify_password(payload.password, user.hashed_password)):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

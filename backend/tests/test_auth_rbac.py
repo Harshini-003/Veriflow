@@ -38,6 +38,7 @@ def test_auth_signup_login_demo_and_rbac(tmp_path, monkeypatch):
     assert logged_in.status_code == 200
     headers = {"Authorization": f"Bearer {logged_in.json()['access_token']}"}
     assert client.post("/api/models/promote", json={"model_key": "random_forest"}, headers=headers).status_code == 403
+    assert client.post("/api/models/rollback", headers=headers).status_code == 403
     assert client.post("/api/monitoring/retrain", headers=headers).status_code == 403
     assert client.put("/api/settings", json={"medium_threshold": 40, "high_threshold": 70}, headers=headers).status_code == 403
 
@@ -73,6 +74,8 @@ def test_auth_signup_login_demo_and_rbac(tmp_path, monkeypatch):
 
     monkeypatch.setattr(demo_settings, "app_env", "demo")
     monkeypatch.setattr(demo_settings, "demo_enabled", True)
+    assert client.post("/api/auth/login", json={"email": "admin@example.com", "password": PASSWORD}).status_code == 401
+    assert client.get("/api/auth/me", headers=admin_headers).status_code == 401
     assert client.post("/api/auth/demo-login", json={"role": "Admin"}).status_code == 403
     a = client.post("/api/auth/demo-login").json()["user"]
     b = client.post("/api/auth/demo-login").json()["user"]

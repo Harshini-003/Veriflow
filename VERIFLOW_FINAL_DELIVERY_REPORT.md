@@ -1,6 +1,6 @@
 # Veriflow delivery report
 
-4 December 2026
+5 December 2026
 
 ## Executive summary
 
@@ -24,28 +24,48 @@ Investigations start from an authorized flagged transaction. An analyst can add 
 
 The pipeline supports Logistic Regression, Random Forest, XGBoost and Isolation Forest. Preprocessing and resampling are confined to training folds; model ranking uses validation results. The data origin is Veriflow's seeded generator; no external dataset is included. Historical synthetic benchmark figures and the prior Random Forest v1.7.0 results are in the Phase 0 audit, with their original limitations. SHAP carries model output-space metadata. The Isolation Forest score represents anomaly rank on a normalized scale. MLflow logs candidate results, while approved inference uses the trusted local release bundle. Retraining stages a challenger for explicit review.
 
-After replacing Plotly on the CSV route, its generated JS chunk went from 4,801.63 kB to 18.24 kB. Recharts remains a shared 386.63 kB chunk. Both measurements came from production builds on the same workstation. They measure bundle size rather than rendered performance.
+The isolated 1,500-row synthetic run (seed 42, 20% holdout) produced these artifact measurements. Selection used validation average precision, while the remaining columns are held-out results.
+
+| Model | Validation AP | Holdout ROC-AUC | Holdout AP | Precision | Recall | F1 | Balanced accuracy |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | .8265 | .9795 | .6070 | .6667 | .5714 | .6154 | .7823 |
+| Random Forest | .7290 | .9893 | .7226 | 1.0000 | .1429 | .2500 | .5714 |
+| XGBoost | .7017 | .9932 | .8279 | .8000 | .5714 | .6667 | .7840 |
+| Isolation Forest | .6743 | .9342 | .6142 | .1091 | .8571 | .1935 | .8450 |
+
+After replacing Plotly and adding dataset history, the CSV route's generated JS chunk went from 4,801.63 kB to 19.78 kB. Recharts remains a shared 386.63 kB chunk. The measurements came from production builds on the same workstation.
 
 ## Verification record
 
 | Check | Result |
 |---|---|
-| TypeScript and Vite production build after chart replacement | Passed. Vite transformed 2,609 modules in 16.32s. |
+| TypeScript and Vite production build | Passed with Vite 8.4.1. The build transformed 2,380 modules in 20.36s. |
 | Baseline migration | Fresh SQLite upgrade reached `0001_baseline (head)` using the application Alembic config. |
 | Investigation regression | Passed. Covers case creation, duplicate protection, outcome validation, history and cross-account denial. |
 | First recovered backend run with copied saved artifacts | Five passed and two failed. MLflow/skops rejected the stored estimator's `numpy.dtype` type, causing the registration and retraining failures. Subsequent fixes explicitly allow the known type and correct the retraining repository call. |
-| Docker Compose | Configuration validation used temporary placeholder settings. Docker Engine rejected access via its Windows named pipe. Image builds, container startup and persistence are unverified. |
+| MLflow recovery run | Six passed and one failed. The MLflow training, SHAP and promotion test passed after the serialization fix. The remaining API retrain failure was a stale repository keyword subsequently removed. |
+| Final backend suite | 7 passed with 5,760 warnings in 65.59 seconds on isolated SQLite, copied fixtures and temporary MLflow storage. It covered auth/ownership, prediction and latency telemetry, CSV, cases, training, SHAP, promotion/rollback, and PSI/KS. |
+| Local HTTP | Readiness 200, demo login 200 with Risk Analyst and expected browser origin, five saved synthetic predictions and a ledger total of five. Observed drift correctly returned `INSUFFICIENT_DATA` for those five rows. |
+| Playwright Chromium | Passed protected redirect, Analyst demo login, explicit transaction scoring with SHAP, synthetic CSV upload and analysis, opening an investigation case, and sign-out. Also rendered Model Arena, monitoring, ledger and the dashboard at 1,440, 820 and 390 px widths. |
+| Docker Compose | Docker Engine 29.10.1 is accessible under the Windows account. The isolated Compose build started with a fresh project and alternate loopback ports. |
+| npm audit | React Router 7.18.7 and Vite 8.4.1 resolved the previously reported advisories. The full audit reported zero before the frontend test-tool addition. |
 | MySQL | Phase 0 reported error 1045 against previous application defaults. No authorized replacement account or usable Docker Engine was available for a fresh primary database check. |
 
 ## Repository, hosting and screenshots
 
-The dedicated repository root is Veriflow. The original parent repository was preserved. Public repository URL, remote Actions status, frontend URL and backend URL are unavailable until a verified publication. No screenshot is included without a successful rendered browser capture. The [deployment guide](docs/DEPLOYMENT.md) records the full local MySQL profile and an isolated portfolio demo profile.
+The dedicated repository root is Veriflow. The original parent repository was preserved. The engineering baseline commit is `2c1077e`. Public repository URL, remote Actions status, frontend URL and backend URL remain unavailable. The [deployment guide](docs/DEPLOYMENT.md) records the full local MySQL profile and an isolated portfolio demo profile.
 
 Vercel Hobby is documented for personal projects and supports a Vite SPA with rewrites. Render's free web-service filesystem is ephemeral, so it cannot supply persistent local MLflow artifacts and transaction data for the full application. Account onboarding, quotas, durable storage and the no-card requirement still need verification before selecting a host. [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [Render free instances](https://render.com/docs/free)
 
+Browser captures use synthetic demo data. [Landing](docs/screenshots/landing.png) · [Login](docs/screenshots/login.png) · [Dashboard](docs/screenshots/dashboard.png) · [Explainability](docs/screenshots/explainability.png) · [Dataset Studio](docs/screenshots/dataset-studio.png) · [Model Arena](docs/screenshots/model-arena.png) · [Drift](docs/screenshots/drift.png) · [Ledger](docs/screenshots/transaction-ledger.png) · [Investigations](docs/screenshots/investigations.png) · [Tablet](docs/screenshots/tablet.png) · [Mobile](docs/screenshots/mobile.png)
+
 ## Startup and remaining acceptance checks
 
-Use the commands in the [README](README.md) for SQLite development and the [deployment profiles](docs/DEPLOYMENT.md) for a configured Compose startup. The tracker records local test details and current blockers. The remaining production gates include authorized MySQL persistence across restart, Docker image/runtime tests, browser screenshot and accessibility coverage, external CI, account-authenticated GitHub publication, and explicit deployment approval. Distributed throttling, full performance monitoring and registry recovery need operational validation.
+Release verification on 5 December confirmed MySQL 8.4.13 connectivity and Alembic revision `0001_baseline (head)` against a fresh isolated Docker database. The targeted authorization and investigation rerun passed both tests, including Analyst rollback denial. The execution transport disconnected during the longer Compose and persistence commands. Their completion requires independent confirmation.
+
+Use the commands in the [README](README.md) for SQLite development and the [deployment profiles](docs/DEPLOYMENT.md) for a configured Compose startup. The tracker records local test details and current blockers. The remaining production gates include authorized MySQL persistence across restart, Docker image/runtime tests, browser accessibility coverage, external CI, account-authenticated GitHub publication, and explicit deployment approval. Distributed throttling, full performance monitoring and registry recovery need operational validation.
+
+Five warm synthetic prediction requests through localhost HTTP, Uvicorn and SQLite took 322–607 ms client-side, including scoring, eight explanations per result and ledger writes. This was a serial smoke on the Windows development workstation, with no controlled concurrency or isolated SHAP budget.
 
 ## Portfolio presentation
 
@@ -56,7 +76,7 @@ Use the commands in the [README](README.md) for SQLite development and the [depl
 - Built a React and FastAPI fraud scoring console with a four-model synthetic benchmark and per-transaction SHAP explanations.
 - Added analyst-scoped dataset and transaction access, Admin-only model governance, and an investigation workflow with review history.
 - Implemented Alembic schema initialization and verified the owner-scoped investigation flow through automated API tests.
-- Reduced the CSV route's generated JavaScript chunk from about 4.8 MB to 18 kB by reusing a shared chart library.
+- Reduced the CSV route's generated JavaScript chunk from about 4.8 MB to 20 kB by reusing a shared chart library.
 
 **60-second explanation.** Veriflow demonstrates the path from a transaction to an analyst decision. FastAPI validates input, loads a versioned estimator and preprocessor, computes a risk score and its explanation, and records the result. Analysts can investigate flagged activity and record a confirmed outcome. Administrators can evaluate challenger releases before activation. A synthetic dataset makes the workflow reproducible, and the UI labels the distinction between model outputs and investigated outcomes.
 

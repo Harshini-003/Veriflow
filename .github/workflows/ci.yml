@@ -68,5 +68,16 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Check runtime dependency advisories
+        run: npm audit --omit=dev --audit-level=high
       - name: TypeScript check and Vite production build
         run: npm run build
+
+  container-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend image locally in CI
+        run: docker build -f backend/Dockerfile -t veriflow-backend:ci .
+      - name: Build frontend image locally in CI
+        run: docker build -f frontend/Dockerfile -t veriflow-frontend:ci .

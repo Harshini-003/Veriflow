@@ -1,8 +1,12 @@
-﻿# Veriflow
+# Veriflow
 
 **Intelligence Beyond Risk.**
 
 Veriflow is a portfolio fraud detection and explainable MLOps application. Analysts can score transactions, inspect model explanations, analyze CSVs and review flagged cases. Administrators govern model releases and risk thresholds. Synthetic training data keeps the demonstration reproducible.
+
+![Veriflow landing page with a live synthetic transaction preview](docs/screenshots/landing.png)
+
+[Dashboard](docs/screenshots/dashboard.png) · [Explainability](docs/screenshots/explainability.png) · [Model Arena](docs/screenshots/model-arena.png) · [Mobile](docs/screenshots/mobile.png)
 
 ## Local development
 

@@ -76,6 +76,7 @@ def test_full_authenticated_api_flows(tmp_path):
         assert ledger.status_code == 200
         assert ledger.json()["total"] == 1
         assert ledger.json()["kpis"]["total_scanned"] >= 1
+        assert ledger.json()["kpis"]["average_scoring_ms"] >= 0
 
         csv_res = client.get("/api/transactions/export.csv", headers=headers)
         assert csv_res.status_code == 200

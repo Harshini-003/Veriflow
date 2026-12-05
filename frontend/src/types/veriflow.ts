@@ -75,8 +75,9 @@ export interface DashboardKPIs {
   flagged_amount_usd: number;
   avg_risk_score: number;
   block_rate_pct: number;
-  precision: number;
-  recall: number;
+  precision: number | null;
+  recall: number | null;
+  average_scoring_ms?: number | null;
   active_model: string;
   active_version: string;
 }

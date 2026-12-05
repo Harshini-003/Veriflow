@@ -55,8 +55,8 @@ def list_transactions(
     )
     kpis = get_dashboard_kpis(db, current_user.id)
     info = get_predictor().get_model_info()
-    kpis["precision"] = info["metrics"].get("precision", 0.0)
-    kpis["recall"] = info["metrics"].get("recall", 0.0)
+    kpis["precision"] = info["metrics"].get("precision")
+    kpis["recall"] = info["metrics"].get("recall")
     kpis["active_model"] = info["champion_name"]
     kpis["active_version"] = info["champion_version"]
 
