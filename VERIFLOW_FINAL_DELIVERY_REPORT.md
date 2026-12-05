@@ -44,11 +44,11 @@ After replacing Plotly and adding dataset history, the CSV route's generated JS 
 | Investigation regression | Passed. Covers case creation, duplicate protection, outcome validation, history and cross-account denial. |
 | First recovered backend run with copied saved artifacts | Five passed and two failed. MLflow/skops rejected the stored estimator's `numpy.dtype` type, causing the registration and retraining failures. Subsequent fixes explicitly allow the known type and correct the retraining repository call. |
 | MLflow recovery run | Six passed and one failed. The MLflow training, SHAP and promotion test passed after the serialization fix. The remaining API retrain failure was a stale repository keyword subsequently removed. |
-| Final backend suite | 7 passed with 5,760 warnings in 65.59 seconds on isolated SQLite, copied fixtures and temporary MLflow storage. It covered auth/ownership, prediction and latency telemetry, CSV, cases, training, SHAP, promotion/rollback, and PSI/KS. |
+| Final backend suite | 7 passed with 6,906 warnings in 94.17 seconds on isolated SQLite, copied fixtures and temporary MLflow storage. It covered auth/ownership, prediction and latency telemetry, CSV, cases, training, SHAP, promotion/rollback response history, and PSI/KS. |
 | Local HTTP | Readiness 200, demo login 200 with Risk Analyst and expected browser origin, five saved synthetic predictions and a ledger total of five. Observed drift correctly returned `INSUFFICIENT_DATA` for those five rows. |
 | Playwright Chromium | Passed protected redirect, Analyst demo login, Analyst registration, explicit transaction scoring with SHAP, synthetic CSV upload and analysis, opening an investigation case, Analyst denial from the Admin event ledger, and sign-out. Also rendered Settings, Model Arena, monitoring, ledger and the dashboard at 1,440, 820 and 390 px widths. |
 | Admin Chromium regression | Passed Admin sign-in, model promotion, rollback and visible audit history. The first run caught a blank arena after promotion; mutation responses now include the same version history as the arena GET. |
-| Docker Compose | Docker Engine 29.10.1 is accessible under the Windows account. The isolated Compose build started with a fresh project and alternate loopback ports. |
+| Docker Compose | Both images built on Docker Engine 29.10.1. Nginx served the frontend, readiness and MySQL-backed API with HTTP 200. Analyst registration, genuine scoring and SHAP, and case resolution passed. After restarting all three services, login, the prediction ledger, case outcome and active model version persisted. Test containers were stopped and their volumes preserved. |
 | npm audit | React Router 7.18.7 and Vite 8.4.1 resolved the previously reported advisories. The full audit reported zero with the frontend test tools installed. |
 | Frontend lint and unit tests | ESLint passed. Vitest passed one file with three protected-route tests. |
 | Python dependency audit | 25 installed direct requirements scanned. One upstream advisory remains in python-jose 3.5.0, with no fixed version. The application restricts the algorithm to HS256 and uses a private symmetric secret. [GitHub advisory](https://github.com/advisories/GHSA-3qf3-8w2g-rqmx) |
@@ -56,7 +56,7 @@ After replacing Plotly and adding dataset history, the CSV route's generated JS 
 
 ## Repository, hosting and screenshots
 
-The dedicated repository root is Veriflow. The original parent repository was preserved. The engineering baseline is `2c1077e` and the verified source checkpoint is `f49dbec3`. Public repository URL, remote Actions status, frontend URL and backend URL remain unavailable. Publication requires an authenticated GitHub account and final public-file review. The [deployment guide](docs/DEPLOYMENT.md) records the full local MySQL profile and an isolated portfolio demo profile.
+The dedicated repository root is Veriflow. The original parent repository was preserved. The engineering baseline is `2c1077e` and the verified source checkpoint is `bd96f90`. Public repository URL, remote Actions status, frontend URL and backend URL remain unavailable. Publication requires an authenticated GitHub account and final public-file review. The [deployment guide](docs/DEPLOYMENT.md) records the full local MySQL profile and an isolated portfolio demo profile.
 
 Vercel Hobby is documented for personal projects and supports a Vite SPA with rewrites. Render's free web-service filesystem is ephemeral, so it cannot supply persistent local MLflow artifacts and transaction data for the full application. Account onboarding, quotas, durable storage and the no-card requirement still need verification before selecting a host. [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [Render free instances](https://render.com/docs/free)
 
@@ -66,7 +66,7 @@ Browser captures use synthetic demo data. [Landing](docs/screenshots/landing.png
 
 ## Startup and remaining acceptance checks
 
-The targeted authorization and investigation rerun passed both tests, including Analyst rollback denial. The standalone MySQL container preserved its synthetic records. The full Compose build lost its execution stream; the resumed build keeps a temporary log for independent verification.
+The targeted authorization and investigation rerun passed both tests, including Analyst rollback denial. The standalone MySQL container preserved its synthetic records. Compose loaded the copied Random Forest v1.7.0 fixture with a scikit-learn version warning because it was trained with 1.9.0 and the container resolved 1.9.1. Rebuild release artifacts under the intended dependency versions before public use.
 
 Use the commands in the [README](README.md) for SQLite development and the [deployment profiles](docs/DEPLOYMENT.md) for a configured Compose startup. The tracker records current status. Full browser accessibility coverage, external CI, account-authenticated GitHub publication, and explicit deployment approval are open. Distributed throttling, full performance monitoring and registry recovery need operational validation.
 
