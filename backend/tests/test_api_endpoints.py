@@ -99,6 +99,15 @@ def test_full_authenticated_api_flows(tmp_path):
         assert admin_login.status_code == 200
         headers = {"Authorization": f"Bearer {admin_login.json()['access_token']}"}
 
+        previous = models_res.json()["champion_key"]
+        challenger = "random_forest" if previous != "random_forest" else "logistic_regression"
+        promoted = client.post("/api/models/promote", headers=headers, json={"model_key": challenger})
+        assert promoted.status_code == 200
+        assert promoted.json()["version_history"][0]["model_key"] == challenger
+        restored = client.post("/api/models/rollback", headers=headers)
+        assert restored.status_code == 200
+        assert restored.json()["version_history"][0]["model_key"] == previous
+
         # /api/settings GET & PUT
         settings_res = client.put(
             "/api/settings",

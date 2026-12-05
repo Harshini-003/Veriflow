@@ -23,7 +23,10 @@ def get_models_arena(
     _current_user: User = Depends(get_current_user),
 ) -> dict[str, Any]:
     """Return champion model, 4-model MLflow comparison curves, global SHAP, and version history."""
-    info = get_predictor().get_model_info()
+    return _with_version_history(db, get_predictor().get_model_info())
+
+
+def _with_version_history(db: Session, info: dict[str, Any]) -> dict[str, Any]:
     versions = list_model_versions(db, limit=20)
     info["version_history"] = [
         {
@@ -71,7 +74,7 @@ def promote_model_to_production(
         actor_id=admin_user.id,
         audit_action="model.promoted",
     )
-    return updated
+    return _with_version_history(db, updated)
 
 
 @router.post("/rollback")
@@ -97,4 +100,4 @@ def rollback_active_model(
         actor_id=admin_user.id,
         audit_action="model.rolled_back",
     )
-    return updated
+    return _with_version_history(db, updated)

@@ -57,7 +57,7 @@ async function checkReady() {
     await page.waitForLoadState("networkidle");
     await snap("explainability");
     console.log("Dashboard scored decimal and high-risk synthetic inputs with attribution.");
-    for (const [url, name] of [["/upload","dataset-studio"],["/models","model-arena"],["/monitoring","drift"],["/ledger","transaction-ledger"],["/investigations","investigations"]]) {
+    for (const [url, name] of [["/upload","dataset-studio"],["/models","model-arena"],["/monitoring","drift"],["/ledger","transaction-ledger"],["/investigations","investigations"],["/settings","settings"]]) {
       await page.goto(origin + url);
       await page.locator("h1").waitFor();
       await page.waitForLoadState("networkidle");
@@ -93,6 +93,20 @@ async function checkReady() {
     await page.setViewportSize({ width: 1440, height: 980 });
     await page.getByRole("button", { name: "Sign out" }).click();
     await page.waitForURL("**/login");
+    await page.goto(origin + "/signup");
+    await page.locator("form input[type=text]").fill("Synthetic QA Analyst");
+    await page.locator("form input[type=email]").fill(`browser-${Date.now()}@example.com`);
+    await page.locator("#signup-password").fill("Synthetic test account only 42!");
+    const signup = page.waitForResponse(response => response.url().endsWith("/api/auth/signup"));
+    await page.getByRole("button", { name: "Create Account", exact: true }).click();
+    const registered = await signup;
+    if (registered.status() !== 201 || (await registered.json()).user.role !== "Risk Analyst") {
+      throw new Error("Registration did not create an Analyst");
+    }
+    await page.waitForURL("**/dashboard");
+    await page.goto(origin + "/audit");
+    await page.waitForURL("**/ledger");
+    console.log("Registration creates an Analyst and the event ledger excludes Analysts.");
     if (errors.length) throw new Error("Page errors: " + errors.join(", "));
     console.log("Chromium rendered landing, guard redirect, Analyst demo login, six workspaces, and mobile dashboard.");
   } finally {
