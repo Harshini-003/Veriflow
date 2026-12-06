@@ -23,7 +23,7 @@ const capabilities = [
 
 export function LandingPage() {
   const [scenarioIndex, setScenarioIndex] = useState(1);
-  const [preview, setPreview] = useState<Pick<PredictionResult, "risk_score" | "fraud_probability" | "decision" | "plain_english_explanation"> | PortfolioScore | null>(null);
+  const [preview, setPreview] = useState<PredictionResult | PortfolioScore | null>(null);
   const [failed, setFailed] = useState(false);
   const scenario = scenarios[scenarioIndex];
 
@@ -79,7 +79,7 @@ export function LandingPage() {
             <div aria-live="polite" className="mt-5 flex min-h-52 items-center justify-center rounded-xl bg-[var(--vf-surface-muted)] p-4">
               {preview ? (
                 <div className="w-full space-y-3">
-                  <RiskGauge score={preview.risk_score} probability={preview.fraud_probability} decision={preview.decision} />
+                  <RiskGauge score={preview.risk_score} probability={preview.fraud_probability} scoreKind={preview.score_kind} decision={preview.decision} />
                   <DecisionBadge decision={preview.decision} />
                   <p className="text-sm leading-6 text-[var(--vf-text-muted)]">{preview.plain_english_explanation}</p>
                   {"contributions" in preview && <ul className="space-y-1 text-sm">

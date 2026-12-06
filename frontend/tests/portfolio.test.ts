@@ -15,6 +15,7 @@ it("reconstructs the model log-odds from its baseline and individual contributio
   const output = model.intercept + result.contributions.reduce((total, driver) => total + driver.value, 0);
   expect(result.logOdds).toBeCloseTo(output, 10);
   expect(result.fraud_probability).toBeCloseTo(1 / (1 + Math.exp(-output)), 10);
+  expect(result.score_kind).toBe("uncalibrated_probability");
   expect(result.risk_score).toBeLessThan(100);
   expect(result.risk_score).toBeGreaterThan(0);
 });

@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm 
 
 COPY backend/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
+RUN python -m pip install --no-cache-dir "pip>=26.2"
 
 COPY backend/ /app/backend/
 ENV PYTHONPATH=/app/backend

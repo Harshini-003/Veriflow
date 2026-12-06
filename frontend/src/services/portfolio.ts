@@ -1,7 +1,7 @@
 import type { PredictionResult, TransactionPayload } from "../types/veriflow";
 import model from "./portfolio-model.json";
 
-export interface PortfolioScore extends Pick<PredictionResult, "risk_score" | "fraud_probability" | "decision" | "plain_english_explanation"> {
+export interface PortfolioScore extends Pick<PredictionResult, "risk_score" | "fraud_probability" | "decision" | "plain_english_explanation" | "score_kind"> {
   contributions: { label: string; value: number }[];
   logOdds: number;
 }
@@ -18,6 +18,7 @@ export function scorePortfolioSample(transaction: TransactionPayload): Portfolio
   return {
     risk_score: score,
     fraud_probability: probability,
+    score_kind: "uncalibrated_probability",
     decision: score >= 70 ? "BLOCK" : score >= 40 ? "REVIEW" : "APPROVE",
     plain_english_explanation: "Synthetic model output. The contributions below explain the score in log-odds.",
     logOdds,

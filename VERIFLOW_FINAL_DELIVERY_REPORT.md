@@ -1,6 +1,30 @@
 # Veriflow delivery report
 
-5 December 2026
+6 December 2026
+
+## Local release verification
+
+The full Docker Compose application was rebuilt with PyJWT and left running on localhost. The restricted portfolio build also passed its own Chromium smoke test. The release supports synthetic portfolio demonstrations. Real-world model calibration, a full accessibility audit, coordinated multi-worker governance and production monitoring with representative outcomes remain outside the verification scope.
+
+| Check | Status | Evidence |
+|---|---|---|
+| Full Windows Compose profile | COMPLETE AND VERIFIED | Both images built and MySQL 8.4.13, FastAPI and Nginx reached healthy status. The check script verified the frontend, proxied readiness, MySQL health and Swagger. |
+| MySQL migrations and restart | COMPLETE AND VERIFIED | Alembic remained at `0001_baseline`. Counts of 2 users, 2 transactions, 1 batch, 1 case, 3 model versions and 8 audit events matched before and after restarting all three services. The active model remained at `v1.7.0`. |
+| Analyst browser workflows | COMPLETE AND VERIFIED | Chromium confirmed protected redirects, Analyst registration, genuine scoring and SHAP attribution, CSV analysis, case creation, six workspace routes, audit denial and sign-out. Dashboard rendered at desktop, tablet and phone widths. |
+| Administrator browser workflows | COMPLETE AND VERIFIED | Chromium confirmed administrator login, model promotion, rollback to the original version and the audit route. |
+| Classifier and anomaly labels | COMPLETE AND VERIFIED | Chromium verified the uncalibrated probability against the classifier API and the normalized anomaly score against a promoted Isolation Forest with genuine attribution. The original model was restored. |
+| Frontend regression checks | COMPLETE AND VERIFIED | ESLint passed, Vitest passed 5 tests in 2 files, and normal and restricted Vite builds succeeded. npm audit reported 0 vulnerabilities. All 14 existing screenshots decoded and are linked from the README. |
+| Backend regression checks | COMPLETE AND VERIFIED | Pytest passed 12 tests with 6,901 warnings in 631.40 seconds on isolated SQLite and temporary MLflow storage. Coverage includes JWT claims and expiry, authorization, ownership, inference, CSV validation, investigations, SHAP, MLflow, governance and PSI/KS. |
+| Dependency security | COMPLETE WITH DOCUMENTED LIMITATIONS | The installed backend image package scan reported known vulnerabilities only in the bundled pip 25.0.1. The rebuilt image resolved pip 26.3 and a repeat scan of its installed Python packages reported no known vulnerabilities. Package advisory scans cover npm and Python packages, with operating-system and container-base advisories outside their scope. The credential-pattern and sensitive-path checks returned no candidates and .env is ignored. |
+| Restricted portfolio browser | COMPLETE AND VERIFIED | At 390 px the browser scored both bundled synthetic samples, rendered explanations, refreshed and made zero API requests. |
+| Estimator, SHAP and MLflow evidence | COMPLETE WITH DOCUMENTED LIMITATIONS | The four-estimator held-out benchmark and earlier MLflow and SHAP results appear below. The container uses scikit-learn 1.9.1 with artifacts saved by 1.9.0 and reports a compatibility warning. Rebuild and validate artifacts on aligned versions before external use. |
+| External publication, remote CI, public demo and API | PENDING EXTERNAL ACCESS | Repository destination is [Harshini-003/Veriflow](https://github.com/Harshini-003/Veriflow). This local release did not push, start a remote Actions run or deploy. |
+
+Open the [local console](http://127.0.0.1:3000/) or [Swagger UI](http://127.0.0.1:8000/docs). To reopen the application later, start Docker Desktop and run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start-veriflow.ps1 -OpenBrowser` from the repository root. The execution policy applies only to that PowerShell process. To reproduce the browser-only demo, run `npm.cmd run build:portfolio --prefix frontend` then `npm.cmd run preview --prefix frontend -- --port 5210 --strictPort` and open [the local preview](http://127.0.0.1:5210/).
+
+This verification began at `63d761e`. The final local release commit is the commit that records this report. To resolve its full hash after later edits, use `git log -1 --format=%H --grep="Complete verified Veriflow local release"`.
+
+The [release checklist](docs/LOCAL_RELEASE_CHECKLIST.md) and the [deployment guide](docs/DEPLOYMENT.md) contain the scope and future publication steps. The sections below preserve historical checks and distinguish earlier test profiles.
 
 ## Executive summary
 
@@ -26,12 +50,14 @@ The pipeline supports Logistic Regression, Random Forest, XGBoost and Isolation 
 
 The isolated 1,500-row synthetic run (seed 42, 20% holdout) produced these artifact measurements. Selection used validation average precision, while the remaining columns are held-out results.
 
-| Model | Validation AP | Holdout ROC-AUC | Holdout AP | Precision | Recall | F1 | Balanced accuracy |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Logistic Regression | .8265 | .9795 | .6070 | .6667 | .5714 | .6154 | .7823 |
-| Random Forest | .7290 | .9893 | .7226 | 1.0000 | .1429 | .2500 | .5714 |
-| XGBoost | .7017 | .9932 | .8279 | .8000 | .5714 | .6667 | .7840 |
-| Isolation Forest | .6743 | .9342 | .6142 | .1091 | .8571 | .1935 | .8450 |
+| Model | Validation AP | Holdout ROC-AUC | Holdout AP | Precision | Recall | F1 | Balanced accuracy | Accuracy | TN / FP / FN / TP |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Logistic Regression | .8265 | .9795 | .6070 | .6667 | .5714 | .6154 | .7823 | .9833 | 291 / 2 / 3 / 4 |
+| Random Forest | .7290 | .9893 | .7226 | 1.0000 | .1429 | .2500 | .5714 | .9800 | 293 / 0 / 6 / 1 |
+| XGBoost | .7017 | .9932 | .8279 | .8000 | .5714 | .6667 | .7840 | .9867 | 292 / 1 / 3 / 4 |
+| Isolation Forest | .6743 | .9342 | .6142 | .1091 | .8571 | .1935 | .8450 | .8333 | 244 / 49 / 1 / 6 |
+
+The held-out sample contained 293 negatives and 7 positives. Accuracy is calculated from the saved confusion matrices.
 
 After replacing Plotly and adding dataset history, the CSV route's generated JS chunk went from 4,801.63 kB to 19.78 kB. Recharts remains a shared 386.63 kB chunk. The measurements came from production builds on the same workstation.
 

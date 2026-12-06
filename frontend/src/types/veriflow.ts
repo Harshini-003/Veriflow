@@ -54,6 +54,7 @@ export interface TransactionPayload {
 }
 
 export interface PredictionResult {
+  score_kind: "normalized_anomaly" | "uncalibrated_probability";
   transaction_id: string;
   fraud_probability: number;
   risk_score: number;

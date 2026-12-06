@@ -1,16 +1,17 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
-import type { DecisionType } from "../../types/veriflow";
+import type { DecisionType, PredictionResult } from "../../types/veriflow";
 import { AnimatedCounter } from "../common/AnimatedCounter";
 
 interface RiskGaugeProps {
   score: number;
   probability: number;
+  scoreKind: PredictionResult["score_kind"];
   decision: DecisionType;
 }
 
-export const RiskGauge: React.FC<RiskGaugeProps> = ({ score, probability, decision }) => {
+export const RiskGauge: React.FC<RiskGaugeProps> = ({ score, probability, scoreKind, decision }) => {
   const { isDark } = useTheme();
   const clamped = Math.max(0, Math.min(100, score));
   const radius = 80;
@@ -66,10 +67,15 @@ export const RiskGauge: React.FC<RiskGaugeProps> = ({ score, probability, decisi
             <AnimatedCounter value={clamped} decimals={1} durationMs={550} />
           </span>
           <span className="text-[11px] font-medium uppercase tracking-widest text-slate-500 dark:text-slate-400">
-            Risk Score · {(probability * 100).toFixed(1)}% Prob
+            Risk score / 100
           </span>
         </div>
       </div>
+      <p className="mt-1 text-center text-xs text-slate-600 dark:text-slate-300">
+        {scoreKind === "normalized_anomaly"
+          ? `Normalized anomaly score ${probability.toFixed(3)} / 1`
+          : `Uncalibrated model probability ${(probability * 100).toFixed(1)}%`}
+      </p>
     </div>
   );
 };

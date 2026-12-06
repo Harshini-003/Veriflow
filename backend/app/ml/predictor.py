@@ -117,7 +117,6 @@ class FraudPredictor:
             "fraud_probability": round(prob, 4),
             "anomaly_score": round(prob, 4) if model_key == "isolation_forest" else None,
             "score_kind": "normalized_anomaly" if model_key == "isolation_forest" else "uncalibrated_probability",
-            "score_kind": "normalized_anomaly" if model_key == "isolation_forest" else "uncalibrated_probability",
             "risk_score": risk_score,
             "decision": decision,
             "risk_tier": risk_tier,

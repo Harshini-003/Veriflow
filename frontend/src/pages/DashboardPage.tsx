@@ -351,6 +351,7 @@ export const DashboardPage: React.FC = () => {
               <RiskGauge
                 score={result.risk_score}
                 probability={result.fraud_probability}
+                scoreKind={result.score_kind}
                 decision={result.decision}
               />
 
