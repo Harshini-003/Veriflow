@@ -2,6 +2,19 @@
 
 6 December 2026
 
+## Final publication checkpoint
+
+| Item | Result |
+|---|---|
+| Verified application release | `c4a8a7e397cf483791b624e3c4fb48c0ddcba47a` on local `main`, clean before this report update. |
+| GitHub destination | [Harshini-003/Veriflow](https://github.com/Harshini-003/Veriflow) was confirmed public. The remote had no `main` commit when checked. The existing description was visible and the topics list was empty. |
+| Publication checks | The credential-pattern and sensitive-file-path checks returned no candidates in the eight commits reachable from the release. The local .env is ignored. README references all 14 tracked screenshots, and all 14 decoded. |
+| Authentication and push | PENDING EXTERNAL ACCESS. GitHub CLI 2.106.1 was found after refreshing the PowerShell PATH. Browser device authorization was initiated. The final auth check still reported no signed-in account. The release push and remote Actions remain pending. |
+| Restricted demo | The existing portfolio build succeeded with the GitHub Pages project path. A local Chromium check verified navigation, assets, two distinct synthetic scores and refresh at phone width with zero API requests. No public URL was deployed or verified. GitHub Pages is the intended free option. The Vercel integration returned no accessible teams. |
+| Full local application | [Veriflow](http://127.0.0.1:3000/) passed readiness. The complete FastAPI and MySQL stack remains local. |
+
+Complete the GitHub device authorization in the browser as `Harshini-003`. If the code has expired, start a new session with `gh auth login --hostname github.com --web --git-protocol https --scopes workflow`. The account check, push, metadata update, remote CI and Pages deployment can continue after authorization.
+
 ## Local release verification
 
 The full Docker Compose application was rebuilt with PyJWT and left running on localhost. The restricted portfolio build also passed its own Chromium smoke test. The release supports synthetic portfolio demonstrations. Real-world model calibration, a full accessibility audit, coordinated multi-worker governance and production monitoring with representative outcomes remain outside the verification scope.
