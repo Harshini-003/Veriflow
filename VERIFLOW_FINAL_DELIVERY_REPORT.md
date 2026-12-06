@@ -2,18 +2,18 @@
 
 6 December 2026
 
-## Final publication checkpoint
+## Final publication and deployment
 
 | Item | Result |
 |---|---|
-| Verified application release | `c4a8a7e397cf483791b624e3c4fb48c0ddcba47a` on local `main`, clean before this report update. |
-| GitHub destination | [Harshini-003/Veriflow](https://github.com/Harshini-003/Veriflow) was confirmed public. The remote had no `main` commit when checked. The existing description was visible and the topics list was empty. |
-| Publication checks | The credential-pattern and sensitive-file-path checks returned no candidates in the eight commits reachable from the release. The local .env is ignored. README references all 14 tracked screenshots, and all 14 decoded. |
-| Authentication and push | PENDING EXTERNAL ACCESS. GitHub CLI 2.106.1 was found after refreshing the PowerShell PATH. Browser device authorization was initiated. The final auth check still reported no signed-in account. The release push and remote Actions remain pending. |
-| Restricted demo | The existing portfolio build succeeded with the GitHub Pages project path. A local Chromium check verified navigation, assets, two distinct synthetic scores and refresh at phone width with zero API requests. No public URL was deployed or verified. GitHub Pages is the intended free option. The Vercel integration returned no accessible teams. |
-| Full local application | [Veriflow](http://127.0.0.1:3000/) passed readiness. The complete FastAPI and MySQL stack remains local. |
+| Verified application release | `c4a8a7e397cf483791b624e3c4fb48c0ddcba47a`. Publication started from `5478b01`, and the Pages workflow was added in `7dd06ca`. |
+| GitHub publication | COMPLETE AND VERIFIED. GitHub CLI authenticated as `Harshini-003`. The release reached public `main` by regular push. The repository description and 11 topics were verified. [Harshini-003/Veriflow](https://github.com/Harshini-003/Veriflow) |
+| Publication checks | The credential-pattern and sensitive-file-path checks returned no candidates in the eight commits reachable from the verified application release. The local .env is ignored. The anonymous public README resolved, and all 14 public screenshot files matched the local originals byte for byte. |
+| Remote release CI | COMPLETE AND VERIFIED. Both runs passed backend tests, MySQL migrations, frontend checks and the container build. GitHub reported non-blocking action runtime deprecation notices. [Release CI](https://github.com/Harshini-003/Veriflow/actions/runs/47632679825) · [Pages commit CI](https://github.com/Harshini-003/Veriflow/actions/runs/47632730848) |
+| Restricted demo | COMPLETE AND VERIFIED. The build and deploy jobs passed on free GitHub Pages. Anonymous Chromium verified HTTPS 200, three app assets, mobile navigation and refresh, distinct scores and SHAP contributions for two synthetic samples, and zero API requests. [Public demo](https://harshini-003.github.io/Veriflow/) · [Pages deployment](https://github.com/Harshini-003/Veriflow/actions/runs/47632734887) |
+| Full local application | The complete FastAPI and MySQL stack remains local and passed readiness. The public demo provides synthetic browser inference and explanations. Accounts, uploads, cases and governance are available in the local stack. No paid service was activated. [Local Veriflow](http://127.0.0.1:3000/) · [Local Swagger UI](http://127.0.0.1:8000/docs) |
 
-Complete the GitHub device authorization in the browser as `Harshini-003`. If the code has expired, start a new session with `gh auth login --hostname github.com --web --git-protocol https --scopes workflow`. The account check, push, metadata update, remote CI and Pages deployment can continue after authorization.
+Publication is complete. Remaining limitations apply to production validation and full-stack hosting, outside the restricted public demo. The verification sections below retain the earlier local release evidence.
 
 ## Local release verification
 
@@ -31,7 +31,7 @@ The full Docker Compose application was rebuilt with PyJWT and left running on l
 | Dependency security | COMPLETE WITH DOCUMENTED LIMITATIONS | The installed backend image package scan reported known vulnerabilities only in the bundled pip 25.0.1. The rebuilt image resolved pip 26.3 and a repeat scan of its installed Python packages reported no known vulnerabilities. Package advisory scans cover npm and Python packages, with operating-system and container-base advisories outside their scope. The credential-pattern and sensitive-path checks returned no candidates and .env is ignored. |
 | Restricted portfolio browser | COMPLETE AND VERIFIED | At 390 px the browser scored both bundled synthetic samples, rendered explanations, refreshed and made zero API requests. |
 | Estimator, SHAP and MLflow evidence | COMPLETE WITH DOCUMENTED LIMITATIONS | The four-estimator held-out benchmark and earlier MLflow and SHAP results appear below. The container uses scikit-learn 1.9.1 with artifacts saved by 1.9.0 and reports a compatibility warning. Rebuild and validate artifacts on aligned versions before external use. |
-| External publication, remote CI, public demo and API | PENDING EXTERNAL ACCESS | Repository destination is [Harshini-003/Veriflow](https://github.com/Harshini-003/Veriflow). This local release did not push, start a remote Actions run or deploy. |
+| Public repository, remote CI and restricted demo | COMPLETE AND VERIFIED | The publication table above records the final repository, CI and deployment evidence. FastAPI and MySQL are local. |
 
 Open the [local console](http://127.0.0.1:3000/) or [Swagger UI](http://127.0.0.1:8000/docs). To reopen the application later, start Docker Desktop and run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start-veriflow.ps1 -OpenBrowser` from the repository root. The execution policy applies only to that PowerShell process. To reproduce the browser-only demo, run `npm.cmd run build:portfolio --prefix frontend` then `npm.cmd run preview --prefix frontend -- --port 5210 --strictPort` and open [the local preview](http://127.0.0.1:5210/).
 
